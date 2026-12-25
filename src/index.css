@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   Self-hosted variable fonts, subsetted to the glyphs this site uses.
+   Total payload ~318 KB across 6 files (formerly 46 Google Fonts requests).
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/noto-serif-sc-subset.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans JP";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/noto-sans-jp-subset.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-display: "Cinzel", "Cormorant Garamond", "Noto Serif SC", serif;
+  --font-serif-cjk: "Noto Serif SC", "Noto Sans JP", serif;
+  --font-jp: "Noto Sans JP", "Noto Serif SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-parchment: #F6F1E5;
+  --color-obsidian: #0E0D0C;
+  --color-lacquer: #181513;
+  --color-cinnabar: #C8281E;
+  --color-imperial-gold: #D4AF37;
+  --color-jade: #123C30;
+
+  /* Semantic tokens harmonized with Imperial theme for UI components */
+  --color-background: #0E0D0C;
+  --color-foreground: #F6F1E5;
+  --color-card: #181513;
+  --color-card-foreground: #F6F1E5;
+  --color-muted: #241F1C;
+  --color-muted-foreground: #B8AD9B;
+  --color-border: rgba(212, 175, 55, 0.28);
+  --color-ring: #D4AF37;
+
+  /* Kaiten plate price-tier rings (Imperial lacquer colors) */
+  --color-chart-1: #56A888; /* Tier 1: Jade Celadon */
+  --color-chart-2: #D4AF37; /* Tier 2: Imperial Gold */
+  --color-chart-3: #E08E45; /* Tier 3: Lantern Amber */
+  --color-chart-4: #C8281E; /* Tier 4: Cinnabar Vermilion */
+  --color-chart-5: #A8557A; /* Tier 5: Imperial Plum */
+}
+
+@layer base {
+  html {
+    font-synthesis: none;
+  }
+
+  html,
+  body {
+    background-color: #0E0D0C;
+    color: #1A1715;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-imperial-gold);
+    outline-offset: 2px;
+  }
+
+  /* Light parchment sections need the vermilion ring instead of gold */
+  #menu-highlights :focus-visible,
+  #timing :focus-visible,
+  #contact :focus-visible {
+    outline-color: var(--color-cinnabar);
+  }
+
+  ::selection {
+    background: var(--color-imperial-gold);
+    color: #141210;
+  }
+}
+
+/* Editorial italic: uses the self-hosted Cormorant Garamond italic file */
+.font-editorial {
+  font-family: "Cormorant Garamond", "Cinzel", "Noto Serif SC", serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Lenis smooth scroll hygiene */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep Jade & Gold Lacquer Tabletop Surface for the Interactive Bento Builder */
+.bg-matcha-table {
+  background-color: #123C30;
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(30, 96, 75, 0.65) 0%, rgba(18, 60, 48, 0) 64%),
+    radial-gradient(circle at 86% 12%, rgba(200, 40, 30, 0.16) 0%, rgba(18, 60, 48, 0) 45%),
+    radial-gradient(circle at 12% 88%, rgba(8, 30, 24, 0.62) 0%, rgba(18, 60, 48, 0) 52%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(212, 175, 55, 0.025) 0px,
+      rgba(212, 175, 55, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+/* Warm Rice-Paper Parchment Texture (Image 1) */
+.bg-parchment {
+  background-color: #F6F1E5;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(200, 40, 30, 0.06) 0%, transparent 48%);
+}
+
+/* Subtle Chinese Lattice Corner Pattern */
+.chinese-lattice {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.12) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Pure CSS serrated zigzag edges for thermal paper receipt */
+.receipt-zigzag-top {
+  height: 10px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(135deg, transparent 50%, #FAF8F2 50%),
+    linear-gradient(225deg, transparent 50%, #FAF8F2 50%);
+  background-position: top left, top left;
+  background-size: 14px 10px;
+  background-repeat: repeat-x;
+}
+
+.receipt-zigzag-bottom {
+  height: 10px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #FAF8F2 50%),
+    linear-gradient(315deg, transparent 50%, #FAF8F2 50%);
+  background-position: bottom left, bottom left;
+  background-size: 14px 10px;
+  background-repeat: repeat-x;
+}
+
+/* Slow ambient rotation for Image 1 Timing & Location circular dish ring */
+@keyframes slow-spin-ring {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-ring {
+  animation: slow-spin-ring 38s linear infinite;
+}
+
+.animate-spin-ring:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin-ring {
+    animation: none;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal mobile dish dock */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
