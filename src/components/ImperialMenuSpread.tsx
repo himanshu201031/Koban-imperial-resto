@@ -78,13 +78,23 @@ export function ImperialMenuSpread({
         type="button"
         data-stagger-item
         onClick={() => handleQuickAdd(item)}
-        className={`group w-full text-left py-2.5 px-2.5 -mx-2.5 rounded-sm border-b transition-all cursor-pointer ${
+        className={`group w-full text-left min-h-11 py-2.5 px-2.5 -mx-2.5 rounded-sm border-b transition-all cursor-pointer ${
           justAdded
             ? 'bg-[#C8281E]/18 border-[#D4AF37]'
             : 'border-white/10 hover:bg-white/[0.04] hover:border-[#D4AF37]/65'
         }`}
       >
-        <div className="flex items-baseline gap-2">
+        <span className="flex items-center justify-between gap-2">
+          <span className="font-serif-cjk text-[11px] text-[#D4AF37]/85 tracking-[0.08em]">
+            {item.jpName}
+          </span>
+          {justAdded && (
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] shrink-0">
+              Added
+            </span>
+          )}
+        </span>
+        <span className="mt-0.5 flex items-baseline gap-2">
           <span className="text-xs sm:text-sm font-bold tracking-wide text-[#F6F1E5] group-hover:text-[#D4AF37] transition-colors flex items-center gap-1.5">
             <span className="uppercase">{item.name}</span>
             {item.spicy && (
@@ -111,19 +121,10 @@ export function ImperialMenuSpread({
               <Plus className="w-3 h-3 stroke-[2.5]" />
             )}
           </span>
-        </div>
-        <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-[#F6F1E5]/58">
-          <span className="truncate">{item.detail}</span>
-          {justAdded ? (
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] shrink-0">
-              Added
-            </span>
-          ) : (
-            <span className="font-serif-cjk text-[10px] text-[#D4AF37]/80 shrink-0">
-              {item.jpName}
-            </span>
-          )}
-        </div>
+        </span>
+        <span className="mt-0.5 block text-[11px] leading-relaxed text-[#F6F1E5]/62 line-clamp-2">
+          {item.detail}
+        </span>
       </button>
     );
   };
@@ -181,7 +182,7 @@ export function ImperialMenuSpread({
           data-reveal="fade-up"
           className="flex justify-center mb-10 sm:mb-12"
         >
-          <div className="inline-flex flex-wrap items-center justify-center gap-1 bg-[#161412]/90 backdrop-blur-sm p-1.5 rounded-full border border-[#D4AF37]/35 shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
+          <div className="flex w-full max-w-full sm:w-auto sm:inline-flex items-center gap-1 overflow-x-auto no-scrollbar p-1.5 rounded-full border border-[#D4AF37]/35 bg-[#161412]/90 backdrop-blur-sm shadow-[0_14px_30px_rgba(0,0,0,0.45)] sm:flex-wrap sm:justify-center sm:overflow-visible">
             {SPREAD_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -189,7 +190,7 @@ export function ImperialMenuSpread({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative inline-flex items-center justify-center shrink-0 min-h-11 sm:min-h-0 px-4 sm:py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#141210]'
                       : 'text-[#F6F1E5]/75 hover:text-[#D4AF37]'
@@ -369,7 +370,7 @@ export function ImperialMenuSpread({
                   <button
                     type="button"
                     onClick={onChefBoxOrder}
-                    className="px-5 py-2.5 bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/55 text-xs font-extrabold uppercase tracking-[0.14em] hover:bg-[#B91C1C] transition-colors cursor-pointer whitespace-nowrap shadow-[3px_3px_0px_rgba(212,175,55,0.28)]"
+                    className="min-h-11 inline-flex items-center justify-center px-5 py-2.5 bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/55 text-xs font-extrabold uppercase tracking-[0.14em] hover:bg-[#B91C1C] transition-colors cursor-pointer whitespace-nowrap shadow-[3px_3px_0px_rgba(212,175,55,0.28)]"
                   >
                     Fill Bento Now
                   </button>
