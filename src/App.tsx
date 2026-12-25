@@ -872,7 +872,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleChefPick}
-                            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#D4AF37] text-[#141210] border-[1.5px] border-[#141210] shadow-[3px_3px_0px_#0E0D0C] text-xs font-extrabold whitespace-nowrap cursor-pointer"
+                            className="flex items-center gap-1.5 px-3.5 py-2 min-h-11 bg-[#D4AF37] text-[#141210] border-[1.5px] border-[#141210] shadow-[3px_3px_0px_#0E0D0C] text-xs font-extrabold whitespace-nowrap cursor-pointer"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>Chef&apos;s Fill</span>
@@ -882,7 +882,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleClearAll}
-                            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#F6F1E5] text-[#141210] border-[1.5px] border-[#141210] shadow-[3px_3px_0px_#0E0D0C] text-xs font-extrabold whitespace-nowrap cursor-pointer"
+                            className="flex items-center gap-1.5 px-3.5 py-2 min-h-11 bg-[#F6F1E5] text-[#141210] border-[1.5px] border-[#141210] shadow-[3px_3px_0px_#0E0D0C] text-xs font-extrabold whitespace-nowrap cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Clear</span>
@@ -954,7 +954,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateWithCurtain('menu')}
-                  className="rounded-full bg-[#C8281E] border border-[#D4AF37]/70 px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#F6F1E5] shadow-md transition-colors hover:bg-[#B91C1C] cursor-pointer"
+                  className="rounded-full min-h-11 inline-flex items-center justify-center bg-[#C8281E] border border-[#D4AF37]/70 px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#F6F1E5] shadow-md transition-colors hover:bg-[#B91C1C] cursor-pointer"
                 >
                   See Full Menu
                 </button>

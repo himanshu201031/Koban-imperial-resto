@@ -112,7 +112,7 @@ export function MenuPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search dishes, ingredients, or Japanese names..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0E0D0C] border border-white/15 text-sm text-[#F6F1E5] placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+              className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-xl bg-[#0E0D0C] border border-white/15 text-sm text-[#F6F1E5] placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
             />
           </div>
 
@@ -130,7 +130,7 @@ export function MenuPage({
                   key={opt.id}
                   type="button"
                   onClick={() => setDietFilter(opt.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                     active
                       ? 'bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/70'
                       : 'bg-[#0E0D0C] text-[#F6F1E5]/75 border border-white/15 hover:text-[#D4AF37]'
@@ -156,7 +156,7 @@ export function MenuPage({
                 key={grp}
                 type="button"
                 onClick={() => setGroupFilter(grp)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                className={`inline-flex items-center justify-center min-h-11 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#F6F1E5] text-[#141210]'
                     : 'bg-white/5 text-[#F6F1E5]/70 hover:text-[#D4AF37] border border-white/10'
@@ -186,7 +186,7 @@ export function MenuPage({
                 setDietFilter('all');
                 setGroupFilter('All');
               }}
-              className="mt-4 px-5 py-2.5 bg-[#C8281E] text-[#F6F1E5] text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="mt-4 px-5 py-2.5 inline-flex items-center justify-center min-h-11 bg-[#C8281E] text-[#F6F1E5] text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               Reset Filters
             </button>
@@ -261,7 +261,7 @@ export function MenuPage({
                       <button
                         type="button"
                         onClick={() => onAddToBento(dish)}
-                        className="py-2 bg-[#F6F1E5] text-[#141210] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#D4AF37] transition-colors cursor-pointer"
+                        className="py-2 min-h-12 bg-[#F6F1E5] text-[#141210] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#D4AF37] transition-colors cursor-pointer"
                       >
                         To Bento
                       </button>
@@ -278,7 +278,7 @@ export function MenuPage({
                             dishId: dish.id,
                           })
                         }
-                        className="py-2 bg-[#C8281E] text-[#F6F1E5] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                        className="py-2 min-h-12 bg-[#C8281E] text-[#F6F1E5] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#B91C1C] transition-colors cursor-pointer"
                       >
                         Add Bag
                       </button>
@@ -457,7 +457,7 @@ export function GalleryPage() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close lightbox"
-                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#0E0D0C]/80 border border-[#D4AF37]/50 text-[#F6F1E5] flex items-center justify-center hover:bg-[#C8281E] cursor-pointer transition-colors"
+                className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-[#0E0D0C]/80 border border-[#D4AF37]/50 text-[#F6F1E5] flex items-center justify-center hover:bg-[#C8281E] cursor-pointer transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -593,14 +593,14 @@ export function StoryPage({ onReserveClick, onMenuClick }: StoryPageProps) {
             <button
               type="button"
               onClick={onReserveClick}
-              className="px-7 py-3 bg-[#C8281E] text-[#F6F1E5] text-xs font-extrabold uppercase tracking-[0.18em] hover:bg-[#B91C1C] transition-colors cursor-pointer"
+              className="px-7 py-3 inline-flex items-center justify-center min-h-11 bg-[#C8281E] text-[#F6F1E5] text-xs font-extrabold uppercase tracking-[0.18em] hover:bg-[#B91C1C] transition-colors cursor-pointer"
             >
               Reserve Counter Seat
             </button>
             <button
               type="button"
               onClick={onMenuClick}
-              className="px-7 py-3 bg-[#181513] text-[#D4AF37] border border-[#D4AF37]/50 text-xs font-extrabold uppercase tracking-[0.18em] hover:bg-black transition-colors cursor-pointer"
+              className="px-7 py-3 inline-flex items-center justify-center min-h-11 bg-[#181513] text-[#D4AF37] border border-[#D4AF37]/50 text-xs font-extrabold uppercase tracking-[0.18em] hover:bg-black transition-colors cursor-pointer"
             >
               Explore Full Menu
             </button>
@@ -744,7 +744,7 @@ export function ReservePage() {
                 <button
                   type="button"
                   onClick={() => setConfirmedCode(null)}
-                  className="mt-2 px-6 py-2.5 bg-[#181513] text-[#F6F1E5] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="mt-2 px-6 py-2.5 inline-flex items-center justify-center min-h-11 bg-[#181513] text-[#F6F1E5] text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
                   Make Another Booking
                 </button>
@@ -770,7 +770,7 @@ export function ReservePage() {
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
                       required
-                      className="w-full px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
+                      className="w-full min-h-11 px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
                     />
                   </label>
                   <label className="block">
@@ -780,7 +780,7 @@ export function ReservePage() {
                     <select
                       value={time}
                       onChange={(e) => setTime(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
+                      className="w-full min-h-11 px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
                     >
                       {['12:00', '13:30', '17:30', '18:30', '19:30', '21:00'].map(
                         (t) => (
@@ -798,7 +798,7 @@ export function ReservePage() {
                     <select
                       value={guests}
                       onChange={(e) => setGuests(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
+                      className="w-full min-h-11 px-3 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
                     >
                       {[
                         '1 Guest',
@@ -832,7 +832,7 @@ export function ReservePage() {
                         key={opt.id}
                         type="button"
                         onClick={() => setSeating(opt.id)}
-                        className={`py-2.5 px-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                        className={`py-2.5 px-2 min-h-11 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                           seating === opt.id
                             ? 'bg-[#181513] text-[#D4AF37] border-[#181513]'
                             : 'bg-white text-[#1A1715] border-[#1A1715]/20 hover:border-[#C8281E]'
@@ -855,7 +855,7 @@ export function ReservePage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
+                      className="w-full min-h-11 px-3.5 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
                     />
                   </label>
                   <label className="block">
@@ -868,7 +868,7 @@ export function ReservePage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
+                      className="w-full min-h-11 px-3.5 py-2.5 bg-white border border-[#1A1715]/25 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C8281E]"
                     />
                   </label>
                 </div>

@@ -378,7 +378,8 @@ export function ReceiptPrinter({
             <button
               type="button"
               onClick={onCycleCurrency}
-              className="px-2 py-0.5 rounded-full bg-[#0A0908] border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#C8281E] hover:text-[#F6F1E5] hover:border-[#C8281E] transition-colors cursor-pointer"
+              data-hit-expanded="true"
+              className="px-2 py-0.5 rounded-full bg-[#0A0908] border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#C8281E] hover:text-[#F6F1E5] hover:border-[#C8281E] transition-colors cursor-pointer relative after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
             >
               {currency}
             </button>
@@ -425,7 +426,7 @@ export function ReceiptPrinter({
               disabled={phase === "torn" || phase === "leaving"}
               onClick={() => setTip(t)}
               className={cn(
-                "h-9 flex-1 rounded-[10px] text-[12px] font-mono font-bold tabular-nums outline-none transition-[background-color,color,transform,box-shadow,opacity] duration-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] enabled:cursor-pointer enabled:active:translate-y-[1.5px]",
+                "h-11 flex-1 rounded-[10px] text-[12px] font-mono font-bold tabular-nums outline-none transition-[background-color,color,transform,box-shadow,opacity] duration-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] enabled:cursor-pointer enabled:active:translate-y-[1.5px]",
                 tip === t
                   ? "translate-y-[1px] bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]"
                   : "bg-[#2A2521] text-[#F6F1E5]/85 border border-white/10 shadow-[0_2px_0_#0A0908] hover:text-[#D4AF37]",
@@ -468,7 +469,7 @@ export function ReceiptPrinter({
           <button
             type="button"
             onClick={onReopenLid}
-            className="mt-2 w-full flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-[#D4AF37]/85 hover:text-[#F6F1E5] cursor-pointer transition-colors"
+            className="mt-2 min-h-11 w-full flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-[#D4AF37]/85 hover:text-[#F6F1E5] cursor-pointer transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Reopen bento lid</span>
@@ -565,7 +566,8 @@ export function ReceiptPrinter({
                                       onRemoveItem(item);
                                     }}
                                     aria-label={`Remove ${item.name}`}
-                                    className="text-[#8C8070] hover:text-[#C8281E] cursor-pointer text-xs leading-none"
+                                    data-hit-expanded="true"
+                                    className="relative inline-flex items-center justify-center after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] text-[#8C8070] hover:text-[#C8281E] cursor-pointer text-xs leading-none"
                                   >
                                     ×
                                   </button>

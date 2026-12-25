@@ -269,14 +269,14 @@ export function TastingAdShowcase({
                       <button
                         type="button"
                         onClick={onOrderNow}
-                        className="px-6 py-3 bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/60 text-xs font-extrabold uppercase tracking-[0.16em] hover:bg-[#B91C1C] transition-colors cursor-pointer whitespace-nowrap shadow-[4px_4px_0px_rgba(212,175,55,0.28)]"
+                        className="px-6 py-3 inline-flex items-center justify-center min-h-11 bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/60 text-xs font-extrabold uppercase tracking-[0.16em] hover:bg-[#B91C1C] transition-colors cursor-pointer whitespace-nowrap shadow-[4px_4px_0px_rgba(212,175,55,0.28)]"
                       >
                         Explore Full Menu
                       </button>
                       <button
                         type="button"
                         onClick={onOpenGallery}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#D4AF37] hover:text-[#F6F1E5] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 min-h-11 text-xs font-bold uppercase tracking-[0.16em] text-[#D4AF37] hover:text-[#F6F1E5] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <span>View Gallery</span>
                         <ArrowUpRight className="w-4 h-4" />

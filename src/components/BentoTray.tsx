@@ -81,7 +81,7 @@ export function BentoTray({
             ? `${meta.label}: ${dish.name}. Click to return to tray`
             : `${meta.label}: Empty slot. Click to target`
         }
-        className={`group relative w-full h-full min-w-0 min-h-0 overflow-hidden rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD02F] ${
+        className={`group relative w-full h-full min-w-0 min-h-0 overflow-hidden rounded-xl transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD02F] ${
           isSealed ? 'cursor-default' : 'cursor-pointer'
         } ${
           isPorcelainCup && !dish

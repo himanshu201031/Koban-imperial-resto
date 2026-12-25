@@ -421,6 +421,8 @@ export function SushiConveyorMenu({
     const q = pose(g, s.offset, i);
     const e = s.lift[i] ?? 0;
     button.style.transform = `translate3d(${(q.x - g.d / 2).toFixed(2)}px,${(q.y - (g.d * TILT) / 2).toFixed(2)}px,0) scale(${q.k.toFixed(4)})`;
+    const plateHit = `${(44 / q.k).toFixed(2)}px`;
+    if (button.style.getPropertyValue("--plate-hit") !== plateHit) button.style.setProperty("--plate-hit", plateHit);
     const z = i === L.active ? 2000 : 100 + Math.round(q.y);
     if (s.z[i] !== z) { s.z[i] = z; button.style.zIndex = String(z); }
     const lane = q.depth >= 0.5 ? "front" : "back";
@@ -467,8 +469,8 @@ export function SushiConveyorMenu({
       const q = pose(g, s.offset, i);
       const e = clamp(s.lift[i] ?? 0, 0, 1.2);
       const grow = (1 + LIFT_SCALE * e) * (i === L.active ? 1.1 : 1);
-      const rx = (g.d * q.k * grow) / 2;
-      const ry = (g.d * TILT * q.k * grow) / 2;
+      const rx = Math.max(22, (g.d * q.k * grow) / 2);
+      const ry = Math.max(22, (g.d * TILT * q.k * grow) / 2);
       const dx = (px - q.x) / rx;
       const dy = (py - (q.y + (LIFT_Y / 100) * g.d * TILT * q.k * e)) / ry;
       if (dx * dx + dy * dy > 1) continue;
@@ -829,7 +831,7 @@ export function SushiConveyorMenu({
   const roving = active ?? center;
   const tiers = legendEntries(items, legend);
   const g = geo;
-  const control = "inline-flex size-9 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#181513] text-[#F6F1E5]/85 shadow-sm outline-none transition-colors hover:bg-[#C8281E] hover:text-[#F6F1E5] hover:border-[#D4AF37] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none";
+  const control = "inline-flex size-11 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#181513] text-[#F6F1E5]/85 shadow-sm outline-none transition-colors hover:bg-[#C8281E] hover:text-[#F6F1E5] hover:border-[#D4AF37] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none";
 
   const header = (eyebrow || heading || tiers.length > 0) && (
     <div className={wide ? "flex flex-col items-start gap-4 text-left" : "flex flex-col items-center gap-2 px-2 text-center"}>
@@ -972,8 +974,9 @@ export function SushiConveyorMenu({
             aria-describedby={`${uid}-caption`}
             aria-haspopup="dialog"
             aria-current={isActive || undefined}
-            className="absolute left-0 top-0 cursor-pointer rounded-[50%] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37]"
-            style={{ width: g.d, height: g.d * TILT, visibility: lifted === i ? "hidden" : undefined }}
+            className="absolute left-0 top-0 cursor-pointer rounded-[50%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] after:absolute after:left-1/2 after:top-1/2 after:h-[var(--plate-hit)] after:w-[var(--plate-hit)] after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-[50%] after:content-['']"
+            data-hit-expanded="true"
+            style={{ width: g.d, height: g.d * TILT, "--plate-hit": "44px", visibility: lifted === i ? "hidden" : undefined } as React.CSSProperties}
             onFocus={() => { if (pointer.current.id < 0) { stop(); setActive(i); } }}
             onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
           >
@@ -1181,7 +1184,7 @@ function DishDialog({ uid, item, index, total, labels, reduced, broken, source, 
       <div aria-hidden="true" className={`absolute inset-0 bg-black/82 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
       <div className="relative grid w-full max-w-[52rem] items-center gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] sm:gap-10 sm:p-8">
         <div aria-hidden="true" className={`absolute inset-0 rounded-[2rem] border border-[#D4AF37]/45 bg-[#181513] shadow-[0_30px_80px_rgba(0,0,0,0.85)] transition-[opacity,scale] duration-300 motion-reduce:transition-none ${shown ? "scale-100 opacity-100" : "scale-[0.97] opacity-0"}`} />
-        <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-[#B8AD9B] outline-none transition-[opacity,color] duration-300 hover:text-[#D4AF37] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+        <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 min-h-11 rounded-full px-3 py-1.5 text-xs font-bold text-[#B8AD9B] outline-none transition-[opacity,color] duration-300 hover:text-[#D4AF37] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
           <span>{labels.close}</span>
           <X className="size-4" />
         </button>
@@ -1215,7 +1218,7 @@ function DishDialog({ uid, item, index, total, labels, reduced, broken, source, 
           )}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-4 sm:justify-start">
             <p className="font-mono text-2xl font-extrabold tabular-nums text-[#D4AF37]">{item.price}</p>
-            <button type="button" data-add onClick={add} className="inline-flex items-center gap-2 rounded-full bg-[#C8281E] border border-[#D4AF37]/70 px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F6F1E5] shadow-sm outline-none transition-[translate,box-shadow,background-color] hover:-translate-y-px hover:bg-[#B91C1C] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none">
+            <button type="button" data-add onClick={add} className="inline-flex items-center gap-2 min-h-11 rounded-full bg-[#C8281E] border border-[#D4AF37]/70 px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F6F1E5] shadow-sm outline-none transition-[translate,box-shadow,background-color] hover:-translate-y-px hover:bg-[#B91C1C] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none">
               {added ? <Check className="size-4" /> : <Plus className="size-4" />}
               <span>{added ? "Added" : labels.add}</span>
             </button>

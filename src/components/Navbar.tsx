@@ -57,7 +57,7 @@ export function Navbar({
                   key={link.route}
                   type="button"
                   onClick={() => handleLinkClick(link.route)}
-                  className={`relative text-xs font-bold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 cursor-pointer transition-colors py-1 ${
+                  className={`relative inline-flex items-center min-h-11 text-xs font-bold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     active
                       ? 'text-[#D4AF37]'
                       : 'text-[#F6F1E5]/80 hover:text-[#F6F1E5]'
@@ -80,7 +80,7 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-2 rounded-full text-[#F6F1E5] hover:bg-white/10 cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-full text-[#F6F1E5] hover:bg-white/10 cursor-pointer shrink-0"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" />
@@ -93,7 +93,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
-            className="group flex items-center gap-2.5 shrink-0 cursor-pointer"
+            className="group flex items-center gap-2.5 shrink-0 min-h-11 cursor-pointer"
             aria-label="KOBAN Imperial Home"
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#B91C1C] border-2 border-[#D4AF37] shadow-[0_0_18px_rgba(200,40,30,0.45)] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
@@ -119,7 +119,7 @@ export function Navbar({
                     key={link.route}
                     type="button"
                     onClick={() => handleLinkClick(link.route)}
-                    className={`relative text-xs font-bold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 cursor-pointer transition-colors py-1 ${
+                    className={`relative inline-flex items-center min-h-11 text-xs font-bold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
                         ? 'text-[#D4AF37]'
                         : 'text-[#F6F1E5]/80 hover:text-[#F6F1E5]'
@@ -140,7 +140,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenCheckout}
-              className="flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/60 text-xs font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shrink-0 hover:bg-[#B91C1C] transition-colors cursor-pointer tabular-nums"
+              className="flex items-center gap-2 px-4 sm:px-5 min-h-11 rounded-full bg-[#C8281E] text-[#F6F1E5] border border-[#D4AF37]/60 text-xs font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shrink-0 hover:bg-[#B91C1C] transition-colors cursor-pointer tabular-nums"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Checkout</span>
@@ -166,7 +166,7 @@ export function Navbar({
                     key={link.route}
                     type="button"
                     onClick={() => handleLinkClick(link.route)}
-                    className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-[0.18em] cursor-pointer transition-colors ${
+                    className={`w-full text-left px-4 inline-flex items-center min-h-11 rounded-xl text-xs font-bold uppercase tracking-[0.18em] cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#C8281E] text-[#F6F1E5]'
                         : 'text-[#F6F1E5]/85 hover:bg-white/10'

@@ -330,7 +330,7 @@ export function WoodenTurntable({
           whileTap={isSealed ? undefined : { scale: 0.95 }}
           transition={SNAP_SPRING}
           title="Rotate wooden tray"
-          className="absolute right-3 bottom-6 z-20 flex items-center gap-1.5 px-3 py-1.5 bg-[#FFD02F] text-[#141615] border-[1.5px] border-[#141615] rounded-md shadow-[3px_3px_0px_#141615] text-xs font-extrabold whitespace-nowrap hover:bg-[#FFE066] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="absolute right-3 bottom-6 z-20 flex items-center gap-1.5 px-3 py-1.5 min-h-11 bg-[#FFD02F] text-[#141615] border-[1.5px] border-[#141615] rounded-md shadow-[3px_3px_0px_#141615] text-xs font-extrabold whitespace-nowrap hover:bg-[#FFE066] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <RotateCw className="w-3.5 h-3.5" />
           <span>Spin Tray</span>

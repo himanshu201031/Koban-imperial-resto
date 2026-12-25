@@ -792,7 +792,7 @@ export function ImperialFooter({ onNavigate }: ImperialFooterProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#1F1C1A] border border-white/20 text-xs text-[#F6F1E5] placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                className="flex-1 min-w-0 min-h-11 px-3.5 py-2.5 rounded-full bg-[#1F1C1A] border border-white/20 text-xs text-[#F6F1E5] placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
               />
               <button
                 type="submit"
