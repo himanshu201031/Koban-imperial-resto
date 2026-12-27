@@ -7,6 +7,38 @@ interface ChinesePreloaderProps {
 
 const GATE_IMAGE = '/assets/media/image_90e356d5.webp';
 
+const GATE_STORAGE_KEY = 'koban:gate-seen';
+
+// Compressed signature gate: 650 + 50 + (300ms into opening → +520ms zoom) + remaining swing to 1000ms = 1.70 s.
+const PROGRESS_MS = 650;
+const PAUSE_MS = 50;
+const OPEN_MS = 480;
+const ENTER_START_MS = 300;
+const ENTER_MS = 520;
+
+function shouldSkipGate(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return true;
+  }
+  try {
+    return window.sessionStorage.getItem(GATE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markGateSeen() {
+  try {
+    window.sessionStorage.setItem(GATE_STORAGE_KEY, '1');
+  } catch {
+    // Storage blocked (private mode / test): gate simply plays again next visit.
+  }
+}
+
 /**
  * Exact normalized doorway coordinates measured from image_90e356d5.png (1024x1024):
  * - Left door outer edge (beside left red lantern/jamb): x = 307px (~30.0%)
@@ -35,12 +67,16 @@ const RIGHT_LEAF_W = RIGHT_LEAF_PCT_OF_STAGE + LEAF_SEAM_OVERLAP;
 type PreloaderPhase = 'loading' | 'opening' | 'entering' | 'done';
 
 export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
-  const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<PreloaderPhase>('loading');
-  const [imageReady, setImageReady] = useState(false);
+  const [skipOnMount] = useState(shouldSkipGate);
+  const [phase, setPhase] = useState<PreloaderPhase>(skipOnMount ? 'done' : 'loading');
 
   const timersRef = useRef<number[]>([]);
+  const rafRef = useRef(0);
   const sequenceStartedRef = useRef(false);
+  const completedRef = useRef(false);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const percentRef = useRef<HTMLSpanElement | null>(null);
+  const statusRef = useRef<HTMLSpanElement | null>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -49,81 +85,73 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
     timersRef.current = [];
   }, []);
 
+  const completeOnce = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    onCompleteRef.current();
+  }, []);
+
+  const finishGate = useCallback(() => {
+    markGateSeen();
+    setPhase('done');
+    completeOnce();
+  }, [completeOnce]);
+
   const triggerOpenSequence = useCallback(() => {
-    if (sequenceStartedRef.current) return;
+    if (sequenceStartedRef.current || completedRef.current) return;
     sequenceStartedRef.current = true;
-    setProgress(100);
+    setPhase('opening');
+    const tEnter = window.setTimeout(() => setPhase('entering'), ENTER_START_MS);
+    const tDone = window.setTimeout(() => finishGate(), OPEN_MS + ENTER_MS);
+    timersRef.current.push(tEnter, tDone);
+  }, [finishGate]);
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const abortGate = useCallback(() => {
+    if (completedRef.current) return;
+    sequenceStartedRef.current = true;
+    window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+    clearTimers();
+    finishGate();
+  }, [clearTimers, finishGate]);
 
-    if (prefersReduced) {
-      setPhase('entering');
-      const tDone = window.setTimeout(() => {
-        setPhase('done');
-        onCompleteRef.current();
-      }, 380);
-      timersRef.current.push(tDone);
+  useEffect(() => {
+    if (skipOnMount) {
+      completeOnce();
       return;
     }
 
-    // Step 1: Swing the double wooden doors open to reveal the live home page inside
-    setPhase('opening');
-
-    // Step 2: Glide forward through the open doorway once the doors swing wide
-    const tEnter = window.setTimeout(() => {
-      setPhase('entering');
-    }, 920);
-
-    // Step 3: Unmount overlay cleanly
-    const tDone = window.setTimeout(() => {
-      setPhase('done');
-      onCompleteRef.current();
-    }, 1780);
-
-    timersRef.current.push(tEnter, tDone);
-  }, []);
-
-  useEffect(() => {
-    // Preload the gate illustration so there is zero flash
-    const img = new Image();
-    img.src = GATE_IMAGE;
-    if (img.complete) {
-      setImageReady(true);
-    } else {
-      img.onload = () => setImageReady(true);
-      img.onerror = () => setImageReady(true);
-    }
-
+    let cancelled = false;
     const start = performance.now();
-    const duration = 1550;
-    let rafId = 0;
 
     const tick = (now: number) => {
-      if (sequenceStartedRef.current) return;
-      const t = Math.min(1, (now - start) / duration);
-      // Smooth ease-out curve reaching 100% cleanly
+      if (cancelled || completedRef.current) return;
+      const t = Math.min(1, (now - start) / PROGRESS_MS);
       const eased = 1 - Math.pow(1 - t, 2.8);
-      setProgress(Math.round(eased * 100));
+      const pct = Math.round(eased * 100);
+      if (barRef.current) barRef.current.style.width = `${pct}%`;
+      if (percentRef.current) percentRef.current.textContent = `${pct}%`;
+      if (statusRef.current) {
+        statusRef.current.textContent = pct < 100 ? 'Opening Gate' : 'Welcome';
+      }
 
       if (t < 1) {
-        rafId = window.requestAnimationFrame(tick);
+        rafRef.current = window.requestAnimationFrame(tick);
       } else {
-        // Brief pause on 100% so the visitor sees completion before the doors unlatch
-        const tPause = window.setTimeout(() => {
-          triggerOpenSequence();
-        }, 220);
+        const tPause = window.setTimeout(() => triggerOpenSequence(), PAUSE_MS);
         timersRef.current.push(tPause);
       }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    rafRef.current = window.requestAnimationFrame(tick);
+
     return () => {
-      window.cancelAnimationFrame(rafId);
+      cancelled = true;
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
       clearTimers();
     };
-  }, [clearTimers, triggerOpenSequence]);
+  }, [clearTimers, completeOnce, skipOnMount, triggerOpenSequence]);
 
   if (phase === 'done') return null;
 
@@ -143,7 +171,7 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
       aria-label="Opening KOBAN Imperial Pavilion Gate"
       initial={{ opacity: 1 }}
       animate={{ opacity: isEntering ? 0 : 1 }}
-      transition={{ duration: 0.72, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: ENTER_MS / 1000, ease: [0.4, 0, 0.2, 1] }}
     >
       {/* Entire Gate World Zooms Forward Past the Camera as You Enter */}
       <motion.div
@@ -151,7 +179,7 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
         style={{ transformOrigin: '50% 65%' }}
         initial={{ scale: 1 }}
         animate={{ scale: isEntering ? 2.55 : 1 }}
-        transition={{ duration: 0.85, ease: [0.55, 0, 0.2, 1] }}
+        transition={{ duration: ENTER_MS / 1000, ease: [0.55, 0, 0.2, 1] }}
       >
         {/* Atmospheric Outer Courtyard Flanks (left/right/top/bottom OUTSIDE the square gate)
             Built as four outer panels so the center doorway stays 100% transparent to the live Home Page */}
@@ -162,56 +190,64 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
         >
           {/* Left flank */}
           <div
-            className="absolute top-0 bottom-0 left-0 overflow-hidden bg-[#1D1B1A]"
+            className="absolute top-0 bottom-0 left-0 overflow-hidden bg-[#161413]"
             style={{ width: 'max(0px, calc(50% - var(--gate-half) + 2px))' }}
           >
-            <img
-              src={GATE_IMAGE}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-left scale-110 blur-xl brightness-[0.38] saturate-[0.8]"
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(60% 42% at 82% 50%, rgba(255, 120, 60, 0.28) 0%, rgba(200, 40, 30, 0.16) 38%, rgba(22, 20, 19, 0) 72%), linear-gradient(90deg, #0E0D0C 0%, #161413 58%, #1D1A17 100%)',
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-l from-[#121110]/35 via-[#121110]/55 to-[#0E0D0C]/85" />
           </div>
 
           {/* Right flank */}
           <div
-            className="absolute top-0 bottom-0 right-0 overflow-hidden bg-[#1D1B1A]"
+            className="absolute top-0 bottom-0 right-0 overflow-hidden bg-[#161413]"
             style={{ width: 'max(0px, calc(50% - var(--gate-half) + 2px))' }}
           >
-            <img
-              src={GATE_IMAGE}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-right scale-110 blur-xl brightness-[0.38] saturate-[0.8]"
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(60% 42% at 18% 50%, rgba(255, 120, 60, 0.28) 0%, rgba(200, 40, 30, 0.16) 38%, rgba(22, 20, 19, 0) 72%), linear-gradient(270deg, #0E0D0C 0%, #161413 58%, #1D1A17 100%)',
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#121110]/35 via-[#121110]/55 to-[#0E0D0C]/85" />
           </div>
 
           {/* Top flank (portrait screens) */}
           <div
-            className="absolute top-0 left-0 right-0 overflow-hidden bg-[#1D1B1A]"
+            className="absolute top-0 left-0 right-0 overflow-hidden bg-[#161413]"
             style={{ height: 'max(0px, calc(50% - var(--gate-half) + 2px))' }}
           >
-            <img
-              src={GATE_IMAGE}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-top scale-110 blur-xl brightness-[0.4] saturate-[0.8]"
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(52% 62% at 50% 88%, rgba(255, 120, 60, 0.24) 0%, rgba(200, 40, 30, 0.14) 40%, rgba(22, 20, 19, 0) 74%), linear-gradient(180deg, #0E0D0C 0%, #161413 62%, #1D1A17 100%)',
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0E0D0C]/85 to-[#121110]/30" />
           </div>
 
           {/* Bottom flank (portrait screens) */}
           <div
-            className="absolute bottom-0 left-0 right-0 overflow-hidden bg-[#1D1B1A]"
+            className="absolute bottom-0 left-0 right-0 overflow-hidden bg-[#161413]"
             style={{ height: 'max(0px, calc(50% - var(--gate-half) + 2px))' }}
           >
-            <img
-              src={GATE_IMAGE}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-bottom scale-110 blur-xl brightness-[0.35] saturate-[0.8]"
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(52% 62% at 50% 12%, rgba(255, 120, 60, 0.24) 0%, rgba(200, 40, 30, 0.14) 40%, rgba(22, 20, 19, 0) 74%), linear-gradient(0deg, #0E0D0C 0%, #161413 62%, #1D1A17 100%)',
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0E0D0C]/90 to-[#121110]/30" />
           </div>
@@ -221,9 +257,6 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
         <motion.div
           className="relative shrink-0 aspect-square select-none"
           style={{ width: gateSizeCss, height: gateSizeCss }}
-          initial={{ opacity: 0.92 }}
-          animate={{ opacity: imageReady ? 1 : 0.92 }}
-          transition={{ duration: 0.3 }}
         >
           {/* Outer Stationary Gate Frame with True Transparent Doorway Cutout
               Four overlapping inset() slices prevent hairline seams and work in all browsers */}
@@ -313,7 +346,7 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
                 filter: isDoorsOpen ? 'brightness(0.72)' : 'brightness(1)',
               }}
               transition={{
-                duration: 0.96,
+                duration: OPEN_MS / 1000,
                 ease: [0.62, 0.02, 0.24, 1],
               }}
             >
@@ -351,7 +384,7 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
                 filter: isDoorsOpen ? 'brightness(0.72)' : 'brightness(1)',
               }}
               transition={{
-                duration: 0.96,
+                duration: OPEN_MS / 1000,
                 ease: [0.62, 0.02, 0.24, 1],
               }}
             >
@@ -421,25 +454,23 @@ export function ChinesePreloader({ onComplete }: ChinesePreloaderProps) {
             <span className="font-serif-cjk text-sm font-black text-[#D4AF37] tracking-[0.16em]">
               金判樓
             </span>
-            <span className="text-[#F6F1E5]/70">
-              {progress < 100 ? 'Opening Gate' : 'Welcome'}
-            </span>
-            <span className="font-bold text-[#F6F1E5] tabular-nums min-w-[36px] text-right">
-              {progress}%
-            </span>
+            <span ref={statusRef} className="text-[#F6F1E5]/70">Opening Gate</span>
+            <span ref={percentRef} className="font-bold text-[#F6F1E5] tabular-nums min-w-[36px] text-right">0%</span>
           </div>
 
           <div className="w-48 sm:w-64 h-[3px] rounded-full bg-[#F6F1E5]/15 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#C8281E] via-[#D4AF37] to-[#F6E2A1] transition-[width] duration-75"
-              style={{ width: `${progress}%` }}
+              ref={barRef}
+              className="h-full rounded-full bg-gradient-to-r from-[#C8281E] via-[#D4AF37] to-[#F6E2A1]"
+              style={{ width: '0%' }}
             />
           </div>
 
           <button
             type="button"
-            onClick={triggerOpenSequence}
-            className="text-[9px] font-mono uppercase tracking-[0.24em] text-[#D4AF37]/80 hover:text-[#F6F1E5] transition-colors cursor-pointer"
+            onClick={abortGate}
+            aria-label="Enter now — skip the opening gate"
+            className="inline-flex items-center justify-center min-h-11 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.24em] text-[#D4AF37] border border-[#D4AF37]/45 rounded-full hover:text-[#F6F1E5] hover:border-[#F6F1E5]/70 transition-colors cursor-pointer"
           >
             Enter Now
           </button>
