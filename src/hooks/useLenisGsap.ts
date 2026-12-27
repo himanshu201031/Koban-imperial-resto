@@ -1,60 +1,53 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+import { useCallback, useEffect, useRef } from 'react';
+import type Lenis from 'lenis';
+import { loadMotionRuntime, prefersReducedMotion } from '../lib/motionRuntime';
 
-gsap.registerPlugin(ScrollTrigger);
+type TweenVars = gsap.TweenVars;
 
 export function useLenisGsap(activePage: string, ready: boolean) {
   const lenisRef = useRef<Lenis | null>(null);
+  const tickerFnRef = useRef<((time: number) => void) | null>(null);
 
-  // Initialize Lenis smooth scroll synced cleanly to GSAP ticker
+  // Mount warm-up: start fetching GSAP + ScrollTrigger + Lenis in parallel with the preloader.
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) return;
-
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const tickerFn = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      gsap.ticker.remove(tickerFn);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
+    if (prefersReducedMotion()) return;
+    void loadMotionRuntime();
   }, []);
 
-  // Re-bind reversible GSAP ScrollTrigger reveals & layer-by-layer parallax on route change
+  // Session effect: create Lenis once, then rebuild a single reversible GSAP context per route.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || prefersReducedMotion()) return;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cancelled = false;
+    let revertCtx: (() => void) | null = null;
 
-    const ctx = gsap.context(() => {
-      if (prefersReduced) return;
+    void loadMotionRuntime().then((runtime) => {
+      if (cancelled || !runtime) return;
+      const { gsap, ScrollTrigger, Lenis } = runtime;
 
+      if (!lenisRef.current) {
+        const lenis = new Lenis({
+          lerp: 0.085,
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+        });
+        lenisRef.current = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        const tickerFn = (time: number) => {
+          lenis.raf(time * 1000);
+        };
+        tickerFnRef.current = tickerFn;
+        gsap.ticker.add(tickerFn);
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      const ctx = gsap.context(() => {
       // 1. Reversible fade-in / fade-out scroll reveals (fade up, left, right, scale)
       const revealEls = gsap.utils.toArray<HTMLElement>('[data-reveal]');
       revealEls.forEach((el) => {
         const mode = el.dataset.reveal || 'fade-up';
         const delay = Number(el.dataset.revealDelay || '0');
-        const fromVars: gsap.TweenVars = { opacity: 0 };
+        const fromVars: TweenVars = { opacity: 0 };
 
         if (mode === 'fade-up') {
           fromVars.y = 42;
@@ -71,7 +64,7 @@ export function useLenisGsap(activePage: string, ready: boolean) {
           fromVars.y = 24;
         }
 
-        const toVars: gsap.TweenVars = {
+        const toVars: TweenVars = {
           opacity: 1,
           x: 0,
           y: 0,
@@ -392,30 +385,50 @@ export function useLenisGsap(activePage: string, ready: boolean) {
       }
 
       ScrollTrigger.refresh();
-    });
+        });
 
-    return () => {
-      ctx.revert();
-    };
-  }, [activePage, ready]);
+        revertCtx = () => ctx.revert();
+      });
 
-  const scrollToTop = () => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0 });
-    }
-  };
+      return () => {
+        cancelled = true;
+        revertCtx?.();
+      };
+    }, [activePage, ready]);
 
-  const scrollToSelector = (selector: string) => {
-    const el = document.querySelector<HTMLElement>(selector);
-    if (!el) return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -76, duration: 1.1 });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+    // Unmount only: remove the GSAP ticker and destroy Lenis.
+    useEffect(() => {
+      return () => {
+        const lenis = lenisRef.current;
+        const tickerFn = tickerFnRef.current;
+        lenisRef.current = null;
+        tickerFnRef.current = null;
+        if (!lenis) return;
+        void loadMotionRuntime().then((runtime) => {
+          if (!runtime) return;
+          if (tickerFn) runtime.gsap.ticker.remove(tickerFn);
+          lenis.destroy();
+        });
+      };
+    }, []);
 
-  return { scrollToTop, scrollToSelector };
-}
+    const scrollToTop = useCallback(() => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    }, []);
+
+    const scrollToSelector = useCallback((selector: string) => {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (!el) return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(el, { offset: -76, duration: 1.1 });
+      } else {
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
+    }, []);
+
+    return { scrollToTop, scrollToSelector };
+  }
