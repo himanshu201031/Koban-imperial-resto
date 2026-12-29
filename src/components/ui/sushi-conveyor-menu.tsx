@@ -98,7 +98,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 2,
     description: "Two slices of fresh salmon over seasoned rice, with pickled ginger.",
     details: ["2 pieces", "Fish", "Chef's pick"],
-    image: "https://cdn.21st.dev/assets/mirror/e2/e2e31360457e8c31fe830c89bb3e618ef982a6a04ba3f988b074abefad47ab4d.webp",
+    image: "/assets/media/conveyor-01.webp",
   },
   {
     id: "belt-tuna-nigiri",
@@ -111,7 +111,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 4,
     description: "Lean red tuna over warm rice on a black lacquer plate.",
     details: ["2 pieces", "Fish"],
-    image: "https://cdn.21st.dev/assets/mirror/dc/dc231956590214c669df43d2a95134c610bc01c4c8d5d245393fd48febc7b85d.webp",
+    image: "/assets/media/conveyor-02.webp",
   },
   {
     id: "belt-ebi-nigiri",
@@ -124,7 +124,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 2,
     description: "Butterflied poached shrimp over rice, tail left on.",
     details: ["2 pieces", "Shellfish"],
-    image: "https://cdn.21st.dev/assets/mirror/ed/ed19038aa3d0ffb2b16e8daa4b21968e16038e1638446a55c90551e1e16b6b9f.webp",
+    image: "/assets/media/conveyor-03.webp",
   },
   {
     id: "belt-california-roll",
@@ -137,7 +137,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 3,
     description: "Crab, avocado and cucumber, rolled inside out in orange tobiko.",
     details: ["4 pieces", "Shellfish", "Fish roe"],
-    image: "https://cdn.21st.dev/assets/mirror/7a/7a57f85603a9a61497066e45bf6fbfb10dbf7b9369f83469221eb0e9ee9fd899.webp",
+    image: "/assets/media/conveyor-04.webp",
   },
   {
     id: "belt-dragon-roll",
@@ -150,7 +150,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 5,
     description: "Shrimp tempura roll draped in avocado, finished with eel sauce.",
     details: ["4 pieces", "Shellfish", "Wheat", "Chef's pick"],
-    image: "https://cdn.21st.dev/assets/mirror/81/816eddcbedeb62d59f7102783e13afd81ce1207e8180a9a83cde396a2d95f5f7.webp",
+    image: "/assets/media/conveyor-05.webp",
   },
   {
     id: "belt-tamago",
@@ -163,7 +163,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 1,
     description: "Sweet rolled omelette tied to rice with a band of nori.",
     details: ["2 pieces", "Egg"],
-    image: "https://cdn.21st.dev/assets/mirror/2f/2fb834a44e170a6b2919da6441a7d8239b68a5f96782a3d032a031f78b96adb4.webp",
+    image: "/assets/media/conveyor-06.webp",
   },
   {
     id: "belt-edamame",
@@ -176,7 +176,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 1,
     description: "A small bowl of steamed soybean pods with flaky sea salt.",
     details: ["1 bowl", "Soy", "Vegan"],
-    image: "https://cdn.21st.dev/assets/mirror/12/1251847fad8f7d9288ff7f91954c54db0ef314f53dde2245bfc39497ee16fb42.webp",
+    image: "/assets/media/conveyor-07.webp",
   },
   {
     id: "belt-mochi",
@@ -189,7 +189,7 @@ export const SUSHI_BELT_DISHES: ConveyorDish[] = [
     tier: 3,
     description: "Matcha and strawberry mochi ice cream, one of each.",
     details: ["2 pieces", "Milk", "Dessert"],
-    image: "https://cdn.21st.dev/assets/mirror/5c/5cbcce544cf25127b238252e69d6ea879115e85ae61b9a47231ebeb0719c51b5.webp",
+    image: "/assets/media/conveyor-08.webp",
   },
 ];
 
@@ -376,6 +376,7 @@ export function SushiConveyorMenu({
   const [playing, setPlaying] = React.useState(autoplay);
   const [center, setCenter] = React.useState(0);
   const [failed, setFailed] = React.useState({} as { [id: string]: boolean });
+  const [armed, setArmed] = React.useState(false);
 
   const requested = activeProp !== undefined ? activeProp : innerActive;
   const active = requested !== null && requested >= 0 && requested < count ? requested : null;
@@ -693,6 +694,26 @@ export function SushiConveyorMenu({
     return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", update); };
   }, [kick]);
 
+  React.useEffect(() => {
+    if (armed) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver !== "function") {
+      setArmed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setArmed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [armed]);
+
   React.useEffect(() => () => { const s = sim.current; if (s.raf) cancelAnimationFrame(s.raf); s.raf = 0; s.last = 0; }, []);
 
   const geoReady = geo !== null;
@@ -961,7 +982,7 @@ export function SushiConveyorMenu({
         const tier = tierStyle(item.tier);
         const isActive = active === i;
         const broken = !!failed[item.id];
-        const mask = `url("${item.image}") 0 0 / 100% 100% no-repeat`;
+        const mask = armed ? `url("${item.image}") 0 0 / 100% 100% no-repeat` : undefined;
         return (
           <button
             key={item.id}
