@@ -209,6 +209,8 @@ export function MenuPage({
                       src={dish.imageSrc}
                       alt={dish.name}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
@@ -416,6 +418,8 @@ export function GalleryPage() {
                 src={item.src}
                 alt={item.title}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0E0D0C]/90 via-[#0E0D0C]/20 to-transparent opacity-85 group-hover:opacity-100 transition-opacity" />
@@ -466,6 +470,8 @@ export function GalleryPage() {
                   src={selected.src}
                   alt={selected.title}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-[72vh] w-auto object-contain"
                 />
               </div>
@@ -530,6 +536,8 @@ export function StoryPage({ onReserveClick, onMenuClick }: StoryPageProps) {
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           data-parallax="-18"
           className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.05] opacity-85"
         />

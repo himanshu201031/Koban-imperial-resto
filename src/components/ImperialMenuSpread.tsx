@@ -140,6 +140,8 @@ export function ImperialMenuSpread({
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="26"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.08] opacity-55"
       />
@@ -289,6 +291,8 @@ export function ImperialMenuSpread({
                     src={ASSETS.imperialKoi}
                     alt="Twin koi fish emblem over vermilion red sun"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover scale-105"
                   />
                 </div>
@@ -342,6 +346,8 @@ export function ImperialMenuSpread({
                   src={ASSETS.diningCounter}
                   alt="Chef's tasting bento selection"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <span className="absolute top-2 left-2 bg-[#0E0D0C]/85 border border-[#D4AF37]/50 text-[#D4AF37] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider">

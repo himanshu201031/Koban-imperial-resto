@@ -54,6 +54,7 @@ import {
   SushiConveyorMenu,
 } from './components/ui/sushi-conveyor-menu';
 import { useLenisGsap } from './hooks/useLenisGsap';
+import { useMediaQuery } from './hooks/useMediaQuery';
 
 interface FlyingDish {
   id: string;
@@ -106,6 +107,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const dragOverRef = useRef<number | null>(null);
 
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { scrollToTop, scrollToSelector } = useLenisGsap(
     currentPage,
     preloaderDone
@@ -819,16 +821,18 @@ export default function App() {
                   variants={HERO_ITEM_VARIANTS}
                   className="hidden lg:flex relative items-center shrink-0 mt-2"
                 >
-                  <WoodenTurntable
-                    onPickDish={handlePickDish}
-                    onStartDragDish={handleStartDragDish}
-                    trayAngle={trayAngle}
-                    onSpinTray={() => setTrayAngle((a) => a + 45)}
-                    isSealed={isSealed}
-                    packedCounts={packedCounts}
-                    currency={currency}
-                    plateRefs={plateRefs}
-                  />
+                  {isDesktop && (
+                    <WoodenTurntable
+                      onPickDish={handlePickDish}
+                      onStartDragDish={handleStartDragDish}
+                      trayAngle={trayAngle}
+                      onSpinTray={() => setTrayAngle((a) => a + 45)}
+                      isSealed={isSealed}
+                      packedCounts={packedCounts}
+                      currency={currency}
+                      plateRefs={plateRefs}
+                    />
+                  )}
                   <div className="absolute -bottom-5 left-4 z-30">
                     <StatusCard
                       filledCount={filledCount}
@@ -891,16 +895,18 @@ export default function App() {
                       </div>
                     )}
 
-                    <WoodenTurntable
-                      onPickDish={handlePickDish}
-                      onStartDragDish={handleStartDragDish}
-                      trayAngle={trayAngle}
-                      onSpinTray={() => setTrayAngle((a) => a + 45)}
-                      isSealed={isSealed}
-                      packedCounts={packedCounts}
-                      currency={currency}
-                      plateRefs={plateRefs}
-                    />
+                    {!isDesktop && (
+                      <WoodenTurntable
+                        onPickDish={handlePickDish}
+                        onStartDragDish={handleStartDragDish}
+                        trayAngle={trayAngle}
+                        onSpinTray={() => setTrayAngle((a) => a + 45)}
+                        isSealed={isSealed}
+                        packedCounts={packedCounts}
+                        currency={currency}
+                        plateRefs={plateRefs}
+                      />
+                    )}
                   </div>
                 </motion.div>
 

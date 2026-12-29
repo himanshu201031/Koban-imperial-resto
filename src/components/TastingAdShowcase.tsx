@@ -23,6 +23,8 @@ export function TastingAdShowcase({
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="24"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.08] opacity-25 mix-blend-luminosity"
       />
@@ -136,6 +138,8 @@ export function TastingAdShowcase({
                         src={ad.imageSrc}
                         alt={ad.title}
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover will-change-transform"
                         style={{ objectPosition: ad.objectPosition || 'center' }}
                       />

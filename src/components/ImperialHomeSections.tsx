@@ -90,6 +90,8 @@ export function ImperialFilterMenu({
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="22"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.07] opacity-85"
       />
@@ -213,6 +215,8 @@ export function ImperialFilterMenu({
                       src={dish.imageSrc}
                       alt={`${dish.name} (${dish.jpName})`}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-full"
                     />
                   </div>
@@ -356,6 +360,8 @@ export function RadialDishSpotlight() {
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="-20"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.05] opacity-88"
       />
@@ -408,6 +414,8 @@ export function RadialDishSpotlight() {
                 src={ASSETS.layerDishStack}
                 alt="Floating stack of chili dumplings, karaage, salmon nigiri, and noodles"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -461,6 +469,8 @@ export function TimingAndLocation({ onReserveClick }: TimingAndLocationProps) {
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="24"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.05] opacity-90"
       />
@@ -542,6 +552,8 @@ export function TimingAndLocation({ onReserveClick }: TimingAndLocationProps) {
                       src={dish.imageSrc}
                       alt={dish.name}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-full"
                     />
                   </div>
@@ -587,6 +599,8 @@ export function InkWashContactSection() {
         src={ASSETS.inkMountain}
         alt="Traditional ink-wash misty mountains and plum blossom branch"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         data-parallax="24"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-85"
       />
@@ -766,6 +780,8 @@ export function ImperialFooter({ onNavigate }: ImperialFooterProps) {
               src={ASSETS.pagodaMedallion}
               alt="Pagoda and crimson plum blossom ink painting"
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>

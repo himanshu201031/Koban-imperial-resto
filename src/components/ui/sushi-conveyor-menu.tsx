@@ -992,6 +992,8 @@ export function SushiConveyorMenu({
                   src={item.image}
                   alt=""
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   onError={() => setFailed((old) => (old[item.id] ? old : { ...old, [item.id]: true }))}
                   className="pointer-events-none absolute inset-0 size-full select-none object-fill"
@@ -1030,6 +1032,8 @@ export function SushiConveyorMenu({
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         className="pointer-events-none absolute inset-0 -z-20 w-full h-full object-cover scale-[1.08] opacity-45"
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(60% 54% at 55% 56%, rgba(200,40,30,0.2), rgba(14,13,12,0.65) 75%)" }} />
@@ -1195,7 +1199,7 @@ function DishDialog({ uid, item, index, total, labels, reduced, broken, source, 
               <span className="absolute inset-[30%] rounded-full bg-[#D4AF37]/20" />
             </span>
           ) : (
-            <img src={item.image} alt={item.name} referrerPolicy="no-referrer" draggable={false} className="relative size-full select-none object-contain" />
+            <img src={item.image} alt={item.name} referrerPolicy="no-referrer" loading="lazy" decoding="async" draggable={false} className="relative size-full select-none object-contain" />
           )}
           <span aria-hidden="true" className={`absolute -inset-[1.5%] rounded-full border-[3px] ${tier.ring}`} />
         </div>

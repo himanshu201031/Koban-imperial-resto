@@ -183,6 +183,7 @@ export function WoodenTurntable({
             src={ASSETS.woodenTray}
             alt="Japanese circular hinoki wooden serving tray"
             referrerPolicy="no-referrer"
+            fetchPriority="high"
             draggable={false}
             className="absolute inset-0 w-full h-full object-cover scale-[1.24] pointer-events-none"
           />
